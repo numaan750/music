@@ -1,25 +1,7 @@
 import { FaStar, FaUserCircle } from "react-icons/fa";
 import styles from "./Testimonials.module.css";
 
-const testimonials = [
-  {
-    name: "Elena Carter",
-    role: "Content Creator",
-    text: "I typed a short song description, picked a chill late-night mood, and had a clean background track ready for my reel in under a minute.",
-  },
-  {
-    name: "Daniel Brooks",
-    role: "Songwriter",
-    text: "The Cover Music feature let me upload a rough vocal clip and reshape the whole arrangement into a fresh track without opening a DAW",
-  },
-  {
-    name: "Sara Jenkins",
-    role: "Podcaster",
-    text: "Extend Music saved my podcast intro—I stretched a short beat into a full two-minute theme with smooth transitions and custom energy",
-  },
-];
-
-export default function Testimonials() {
+export default function Testimonials({ content }) {
   return (
     <section
       id="testimonials"
@@ -29,10 +11,10 @@ export default function Testimonials() {
         {/* Heading */}
         <div className="text-center">
           <h2 className="text-[26px] font-bold leading-tight sm:text-[34px] lg:text-[42px]">
-            Loved By Creators Around The World
+            {content.title}
           </h2>
           <p className="mt-2 text-[16px] leading-normal sm:text-[18px] lg:mt-3 lg:text-[20px]">
-            See how musicians and creators turn prompts into songs
+            {content.subtitle}
           </p>
         </div>
 
@@ -45,7 +27,7 @@ export default function Testimonials() {
                 className={styles.group}
                 aria-hidden={group === 1}
               >
-                {testimonials.map((item) => (
+                {content.items.map((item) => (
                   <div
                     key={item.name}
                     className={`${styles.card} flex flex-col items-center pt-[50px]`}
@@ -60,7 +42,7 @@ export default function Testimonials() {
 
                       <div
                         role="img"
-                        aria-label="5 out of 5 stars"
+                        aria-label={content.starLabel}
                         className="flex gap-[3px] text-[#FFC300]"
                       >
                         {[...Array(5)].map((_, i) => (
@@ -76,7 +58,7 @@ export default function Testimonials() {
                       </span>
 
                       <p className="mt-3 text-[14px] font-medium leading-6 xl:text-[16px]">
-                        {item.text}
+                        {item.quote}
                       </p>
                     </div>
                   </div>

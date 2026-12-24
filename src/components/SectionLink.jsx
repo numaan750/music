@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { scrollToSection } from "@/lib/scrollToSection";
+import { getHomePathFromPathname } from "@/lib/home-content";
 
 export default function SectionLink({
   id,
@@ -11,6 +12,8 @@ export default function SectionLink({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const href =
+    targetPath === "/" ? getHomePathFromPathname(pathname) : targetPath;
 
   function handleClick(event) {
     event.preventDefault();
@@ -28,7 +31,7 @@ export default function SectionLink({
 
   return (
     <a
-      href={targetPath || `#${id}`}
+      href={href || `#${id}`}
       onClick={handleClick}
       className={className}
     >

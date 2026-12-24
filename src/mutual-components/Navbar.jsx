@@ -12,19 +12,26 @@ import {
   getPendingSection,
   scrollToSection as scrollToPageSection,
 } from "@/lib/scrollToSection";
+import {
+  getHomeContent,
+  getHomePathFromPathname,
+  getHomeLocaleFromPathname,
+} from "@/lib/home-content";
 
 const navLinks = [
-  { name: "Home", section: "home" },
-  { name: "Feature", section: "features" },
-  { name: "Templates", section: "templates" },
-  { name: "FAQ", section: "faq" },
-  { name: "Blog", href: "/blog" },
-  { name: "About Us", section: "about" },
+  { section: "home" },
+  { section: "features" },
+  { section: "templates" },
+  { section: "faq" },
+  { href: "/blog" },
+  { section: "about" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const content = getHomeContent(getHomeLocaleFromPathname(pathname));
+  const homePath = getHomePathFromPathname(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const lastScrollY = useRef(0);
@@ -37,7 +44,7 @@ export default function Navbar() {
       setMenuOpen(false);
       setIsHidden(false);
 
-      if (pathname !== "/") {
+    if (pathname !== homePath) {
         return scrollToPageSection(sectionId, pathname, router);
       }
 
@@ -67,7 +74,7 @@ export default function Navbar() {
 
       return scrollToPageSection(sectionId, pathname, router);
     },
-    [pathname, router],
+    [homePath, pathname, router],
   );
 
   useEffect(() => {
@@ -105,7 +112,7 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (pathname !== homePath) return;
 
     const pendingSection = getPendingSection();
     if (!pendingSection) return;
@@ -117,10 +124,10 @@ export default function Navbar() {
     });
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [pathname, scrollToSection]);
+  }, [homePath, pathname, scrollToSection]);
 
   const handleLogoClick = (event) => {
-    if (pathname !== "/") {
+    if (pathname !== homePath) {
       return;
     }
 
@@ -131,6 +138,8 @@ export default function Navbar() {
   return (
     <header
       data-site-navbar
+      lang={content.language}
+      dir={content.direction || "ltr"}
       className={`sticky top-0 z-50 w-full bg-[#0D0D0D]/70 backdrop-blur-xl backdrop-saturate-150 py-5.5 transition-transform duration-300 ease-in-out ${
         isHidden ? "-translate-y-full" : "translate-y-0"
       }`}
@@ -140,7 +149,11 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-label={
+            menuOpen
+              ? content.navigation.closeMenu
+              : content.navigation.openMenu
+          }
           aria-expanded={menuOpen}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition hover:bg-white/15 xl:hidden"
         >
@@ -149,7 +162,7 @@ export default function Navbar() {
 
         {/* Logo */}
         <Link
-          href="/"
+          href={homePath}
           onClick={handleLogoClick}
           className="flex shrink-0 items-center gap-2 text-white max-sm:mr-auto max-sm:ml-1 sm:max-xl:absolute sm:max-xl:left-1/2 sm:max-xl:-translate-x-1/2"
         >
@@ -159,19 +172,18 @@ export default function Navbar() {
             width={192}
             height={192}
             priority
-            quality={100}
-            unoptimized
             className="h-10 w-10 sm:h-12 sm:w-12 object-contain rounded-[12px]"
           />
 
           <span className="whitespace-nowrap text-[14px] font-semibold max-[400px]:hidden xl:text-[16px]">
-            Music Generated
+            {content.navigation.slogan}
           </span>
         </Link>
 
         {/* Desktop Navigation */}
         <nav className="relative hidden shrink-0 items-center gap-1 rounded-full bg-[#FFFFFF]/14 px-3 py-2 backdrop-blur-md backdrop-saturate-150 xl:flex before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:border before:border-t-[#828282] before:border-x-[#757575] before:border-b-[#686868] before:[mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%_-_12px),transparent)] before:content-['']">
           {navLinks.map((link, index) => {
+            const name = content.navigation.links[index];
             const className = `whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors cursor-pointer xl:text-[16px] ${
               index === 0
                 ? "bg-[#A557F933] text-white"
@@ -180,16 +192,16 @@ export default function Navbar() {
 
             return link.section ? (
               <button
-                key={link.name}
+                key={name}
                 type="button"
                 onClick={() => scrollToSection(link.section)}
                 className={className}
               >
-                {link.name}
+                {name}
               </button>
             ) : (
-              <Link key={link.name} href={link.href} className={className}>
-                {link.name}
+              <Link key={name} href={link.href} className={className}>
+                {name}
               </Link>
             );
           })}
@@ -200,11 +212,11 @@ export default function Navbar() {
           href={APP_STORE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Download SongLume App"
+          aria-label={content.navigation.downloadLabel}
           className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2 py-2 text-[12px] font-semibold text-black transition hover:bg-[#F1E9FF] sm:gap-2 sm:px-3 xl:text-[16px]"
         >
           <FaApple size={17} aria-hidden="true" className="mb-0.5" />
-          <span>Download App</span>
+          <span>{content.navigation.download}</span>
         </Link>
 
         {/* Mobile / Tablet Dropdown */}
@@ -214,20 +226,20 @@ export default function Navbar() {
               {navLinks.map((link, index) =>
                 link.section ? (
                   <button
-                    key={link.name}
+                    key={content.navigation.links[index]}
                     type="button"
                     onClick={() => scrollToSection(link.section)}
-                    className={`w-full rounded-xl px-4 py-3 text-left text-[14px] font-medium transition-colors ${
+                    className={`w-full rounded-xl px-4 py-3 text-start text-[14px] font-medium transition-colors ${
                       index === 0
                         ? "bg-[#F1E9FF] text-[#6820C8]"
                         : "text-gray-800 hover:bg-[#F9F6FF]"
                     }`}
                   >
-                    {link.name}
+                    {content.navigation.links[index]}
                   </button>
                 ) : (
                   <Link
-                    key={link.name}
+                    key={content.navigation.links[index]}
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
                     className={`block rounded-xl px-4 py-3 text-[14px] font-medium transition-colors ${
@@ -236,7 +248,7 @@ export default function Navbar() {
                         : "text-gray-800 hover:bg-[#F9F6FF]"
                     }`}
                   >
-                    {link.name}
+                    {content.navigation.links[index]}
                   </Link>
                 ),
               )}

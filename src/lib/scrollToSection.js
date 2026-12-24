@@ -1,13 +1,16 @@
+import { getHomePathFromPathname } from "@/lib/home-content";
+
 export const PENDING_SECTION_KEY = "songlume:pending-section";
 
 export function scrollToSection(sectionId, pathname = "/", router) {
-  if (pathname !== "/") {
+  const homePath = getHomePathFromPathname(pathname);
+  if (pathname !== homePath) {
     if (!router) {
       return false;
     }
 
     window.sessionStorage.setItem(PENDING_SECTION_KEY, sectionId);
-    router.push("/", { scroll: false });
+    router.push(homePath, { scroll: false });
     return true;
   }
 

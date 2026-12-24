@@ -1,12 +1,8 @@
-import Main from '@/components/Main'
-import React from 'react'
+import HomePageContent from "@/components/HomePageContent";
+import { getHomeMetadata } from "@/lib/home-content";
 
-const page = () => {
-  return (
-    <div>
-      <Main />
-    </div>
-  )
+export const metadata = getHomeMetadata("us");
+
+export default function HomePage() {
+  return <HomePageContent locale="us" />;
 }
-
-export default page

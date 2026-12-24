@@ -99,7 +99,7 @@ export default function Footer() {
                   onClick={() =>
                     scrollToSection(link.section, pathname, router)
                   }
-                  className="text-base font-semibold text-white transition-colors duration-300 hover:text-purple-700 sm:text-lg"
+                  className="text-base font-semibold text-white transition-colors duration-300 hover:text-[#FF6A00] sm:text-lg"
                 >
                   {content.footer.links[index]}
                 </button>
@@ -107,7 +107,7 @@ export default function Footer() {
                 <Link
                   key={content.footer.links[index]}
                   href={link.href}
-                  className="text-base font-semibold text-white transition-colors duration-300 hover:text-purple-700 sm:text-lg"
+                  className="text-base font-semibold text-white transition-colors duration-300 hover:text-[#FF6A00] sm:text-lg"
                 >
                   {content.footer.links[index]}
                 </Link>

@@ -21,7 +21,7 @@ export default function Hero() {
               </span>
             </h1>
           </div>
-          <p className="max-w-[650px] text-[16px] leading-[1.6] text-white sm:text-[20px]">
+          <p className="max-w-full text-[16px] leading-[1.6] text-white sm:text-[20px]">
             Turn your everyday thoughts, lyrics, and creative sparks into
             full-length original songs in seconds using the power of AI—no
             studio, instruments, or music production experience required.
